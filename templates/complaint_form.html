@@ -1,0 +1,13 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+<h2>Complaint Form</h2>
+
+{% if priority %}
+<p>Priority: {{ priority }}</p>
+{% endif %}
+
+<form method="post" onsubmit="return validateComplaintForm()">
+    <textarea id="complaint" name="complaint"></textarea>
+    <button>Submit</button>
+</form>
