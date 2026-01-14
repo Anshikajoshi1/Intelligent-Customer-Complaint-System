@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Agent Performance Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; border-bottom: 1px solid #ddd; }
+        .bar {
+            height: 8px;
+            background-color: #4caf50;
+            border-radius: 4px;
+        }
+        .bar-container {
+            width: 100px;
+            background: #eee;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Agent Workload & Performance (Admin Panel)</h2>
+
+<table>
+    <tr>
+        <th>Agent Name</th>
+        <th>Status</th>
+        <th>Emails</th>
+        <th>Messages</th>
+        <th>Calls</th>
+    </tr>
+
+    {% for agent in agents %}
+    <tr>
+        <td>{{ agent.name }}</td>
+        <td>{{ agent.status }}</td>
+        <td>
+            {{ agent.emails }}
+            <div class="bar-container">
+                <div class="bar" style="width: {{ agent.emails * 15 }}px;"></div>
+            </div>
+        </td>
+        <td>
+            {{ agent.messages }}
+            <div class="bar-container">
+                <div class="bar" style="width: {{ agent.messages * 15 }}px;"></div>
+            </div>
+        </td>
+        <td>
+            {{ agent.calls }}
+            <div class="bar-container">
+                <div class="bar" style="width: {{ agent.calls * 15 }}px;"></div>
+            </div>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+</body>
+</html>
