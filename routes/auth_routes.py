@@ -29,7 +29,7 @@ def login():
             return redirect(url_for("admin.dashboard"))
         if session["role"] == "team":
             return redirect(url_for("team.team_dashboard"))
-        return redirect(url_for("complaint.complaint_form"))
+        return redirect(url_for("profile.profile"))
 
     return render_template("login.html")
 
@@ -52,13 +52,17 @@ def signup():
         if password != confirm:
             return render_template("signup.html", error="Passwords do not match")
 
+        # Password rules: at least 8 chars, must include uppercase, lowercase and a number
+        if not re.match(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$', password):
+            return render_template("signup.html", error="Password must be at least 8 characters long and include uppercase, lowercase letters and a number.")
+
         created = register_user(username, password, email, role='user')
         if not created:
             return render_template("signup.html", error="Username already exists")
 
         session["username"] = username
         session["role"] = 'user'
-        return redirect(url_for("complaint.complaint_form"))
+        return redirect(url_for("profile.profile"))
 
     return render_template("signup.html")
 
@@ -132,8 +136,15 @@ def reset_password(token):
         if not password or password != confirm:
             return render_template('reset_password.html', error='Passwords do not match')
 
+        # Password strength check (same policy as signup)
+        if not re.match(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$', password):
+            return render_template('reset_password.html', error='Password must be at least 8 characters long and include uppercase, lowercase letters and a number.')
+
         pw_hash = generate_password_hash(password)
         update_user_password(user['username'], pw_hash)
+        # clear the reset token and show success
+        clear_reset_token(user['username'])
+        return render_template('reset_password.html', success='Password updated successfully')
 @auth_bp.route("/logout")
 def logout():
     session.pop("username", None)

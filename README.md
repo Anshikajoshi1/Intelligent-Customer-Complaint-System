@@ -6,6 +6,7 @@ A compact Flask application for collecting customer complaints, detecting priori
 
 ## Features 🔧
 - User sign-up / login (passwords stored securely with hashing)
+- Password policy enforced: minimum 8 characters, must include uppercase, lowercase, and a number
 - Forgot-password flow (reset token, local testing link)
 - Complaint submission UI (large centered complaint box)
 - Automatic priority detection (rule-based: LOW / MEDIUM / HIGH)
@@ -93,7 +94,7 @@ register_user('admin1','admin1pass','admin1@example.com','admin')
 - Team members: can see a **Team Dashboard** (`/team/complaints`) listing complaints with priorities
 - Admins: can view an **Admin Dashboard** (`/admin/dashboard`) with charts and system stats
 
-Login redirects based on role (admin → admin dashboard, team → team dashboard, normal → complaint form).
+Login redirects based on role (admin → admin dashboard, team → team dashboard, normal → profile page).
 
 ---
 
@@ -117,4 +118,3 @@ Login redirects based on role (admin → admin dashboard, team → team dashboar
 
 ---
 
-If you want, I can commit these README changes and add a `requirements.txt` and a few unit tests—which would you like next?

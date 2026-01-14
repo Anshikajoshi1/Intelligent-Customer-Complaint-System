@@ -55,6 +55,69 @@
         </div>
       </div>
 
+      <!-- New sections: Agents Overview, Top Submitters, Recent Complaints -->
+      <div style="margin-top:20px;display:grid;grid-template-columns:2fr 1fr;gap:18px">
+        <div style="background:var(--card-bg);padding:12px;border-radius:10px">
+          <h3 style="margin:0 0 10px 0">Agents Overview</h3>
+          <div class="agent-grid">
+            {% for agent, counts in by_agent_priority.items() %}
+            <div class="agent-card">
+              <div class="agent-name">{{ agent }}</div>
+              <div class="agent-stats">
+                <span class="badge high">H {{ counts['HIGH'] }}</span>
+                <span class="badge med">M {{ counts['MEDIUM'] }}</span>
+                <span class="badge low">L {{ counts['LOW'] }}</span>
+                <div class="agent-total">Total: {{ counts['HIGH'] + counts['MEDIUM'] + counts['LOW'] }}</div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div style="margin-top:12px">
+            <canvas id="agentPriorityStacked"></canvas>
+          </div>
+        </div>
+
+        <div style="background:var(--card-bg);padding:12px;border-radius:10px">
+          <h3 style="margin:0 0 10px 0">Top Submitters</h3>
+          <ul>
+            {% for user,count in top_submit %}
+            <li>{{ user }} — {{ count }} complaints</li>
+            {% endfor %}
+          </ul>
+
+          <h3 style="margin-top:14px">Top Agents</h3>
+          <ol>
+            {% for agent,count in top_agents %}
+            <li>{{ agent }} — {{ count }}</li>
+            {% endfor %}
+          </ol>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;background:var(--card-bg);padding:12px;border-radius:10px">
+        <h3 style="margin:0 0 8px 0">Recent Complaints</h3>
+        <div style="overflow:auto;max-height:280px">
+          <table class="table">
+            <thead>
+              <tr><th>ID</th><th>Time</th><th>User</th><th>Agent</th><th>Priority</th><th>Message</th></tr>
+            </thead>
+            <tbody>
+              {% for c in recent %}
+              <tr>
+                <td>{{ c['id'] }}</td>
+                <td>{{ c['created_at'] }}</td>
+                <td>{{ c.get('username') or 'anonymous' }}</td>
+                <td>{{ c.get('agent') or 'Unassigned' }}</td>
+                <td>{{ c.get('priority') or 'LOW' }}</td>
+                <td>{{ c.get('message')[:80] }}{% if c.get('message')|length > 80 %}...{% endif %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -62,6 +125,7 @@
 const priorityData = {{ by_priority | tojson }};
 const agentData = {{ by_agent | tojson }};
 const last7 = {{ last7 | tojson }};
+const byAgentPriority = {{ by_agent_priority | tojson }};
 
 // Pie chart for priority
 const ctxP = document.getElementById('priorityPie').getContext('2d');
@@ -94,7 +158,42 @@ new Chart(ctxL, {
   },
   options: { scales: { y: { beginAtZero: true } } }
 });
+
+// Stacked bar for agent priority breakdown
+const agents = Object.keys(byAgentPriority);
+const highData = agents.map(a => byAgentPriority[a]['HIGH'] || 0);
+const medData = agents.map(a => byAgentPriority[a]['MEDIUM'] || 0);
+const lowData = agents.map(a => byAgentPriority[a]['LOW'] || 0);
+const ctxS = document.getElementById('agentPriorityStacked').getContext('2d');
+new Chart(ctxS, {
+  type: 'bar',
+  data: {
+    labels: agents,
+    datasets: [
+      { label: 'High', data: highData, backgroundColor: '#ef4444' },
+      { label: 'Medium', data: medData, backgroundColor: '#f59e0b' },
+      { label: 'Low', data: lowData, backgroundColor: '#10b981' }
+    ]
+  },
+  options: {
+    scales: { x: { stacked: true }, y: { stacked: true, beginAtZero:true } }
+  }
+});
 </script>
+
+<style>
+.agent-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.agent-card{min-width:160px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.02);box-shadow:0 4px 10px rgba(2,6,23,0.04)}
+.agent-name{font-weight:700;margin-bottom:6px}
+.agent-stats{display:flex;align-items:center;gap:8px}
+.badge{padding:4px 8px;border-radius:8px;color:white;font-weight:700}
+.badge.high{background:#ef4444}
+.badge.med{background:#f59e0b;color:#111}
+.badge.low{background:#10b981}
+.agent-total{margin-left:auto;font-weight:700;color:var(--text-muted)}
+.table{width:100%;border-collapse:collapse}
+.table th, .table td{padding:6px 8px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.04)}
+</style>
 
 </body>
 </html>

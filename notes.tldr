@@ -42,12 +42,42 @@
 			"typeName": "pointer"
 		},
 		{
-			"x": 65.91065193350357,
-			"y": -25.408100079818514,
-			"z": 0.752274895745733,
+			"x": 470.8788243814888,
+			"y": 128.87748241025807,
+			"z": 0.47109937818321257,
 			"meta": {},
 			"id": "camera:page:page",
 			"typeName": "camera"
+		},
+		{
+			"x": 265.696123643703,
+			"y": 687.2985046666477,
+			"rotation": 0,
+			"isLocked": false,
+			"opacity": 1,
+			"meta": {},
+			"id": "shape:Lv16oHAbaXvb8ngdJqJuo",
+			"type": "text",
+			"props": {
+				"color": "black",
+				"size": "m",
+				"w": 8,
+				"font": "draw",
+				"textAlign": "start",
+				"autoSize": true,
+				"scale": 1,
+				"richText": {
+					"type": "doc",
+					"content": [
+						{
+							"type": "paragraph"
+						}
+					]
+				}
+			},
+			"parentId": "page:page",
+			"index": "aEIr17OV",
+			"typeName": "shape"
 		},
 		{
 			"x": 211.90794581418402,
@@ -81,12 +111,12 @@
 			"typeName": "shape"
 		},
 		{
-			"editingShapeId": null,
+			"editingShapeId": "shape:Lv16oHAbaXvb8ngdJqJuo",
 			"croppingShapeId": null,
 			"selectedShapeIds": [
-				"shape:7dYjV-A_SaUTz7e_rfELE"
+				"shape:Lv16oHAbaXvb8ngdJqJuo"
 			],
-			"hoveredShapeId": "shape:7dYjV-A_SaUTz7e_rfELE",
+			"hoveredShapeId": "shape:Lv16oHAbaXvb8ngdJqJuo",
 			"erasingShapeIds": [],
 			"hintingShapeIds": [],
 			"focusedGroupId": null,
@@ -572,14 +602,11 @@
 		{
 			"followingUserId": null,
 			"opacityForNextShape": 1,
-			"stylesForNextShape": {
-				"tldraw:color": "red",
-				"tldraw:geo": "heart"
-			},
+			"stylesForNextShape": {},
 			"brush": null,
 			"scribbles": [],
 			"cursor": {
-				"type": "cross",
+				"type": "default",
 				"rotation": 0
 			},
 			"isFocusMode": false,
@@ -590,7 +617,7 @@
 				"x": 0,
 				"y": 0,
 				"w": 792,
-				"h": 521
+				"h": 388
 			},
 			"insets": [
 				false,
@@ -607,7 +634,7 @@
 			"isFocused": true,
 			"devicePixelRatio": 2,
 			"isCoarsePointer": false,
-			"isHoveringCanvas": true,
+			"isHoveringCanvas": false,
 			"openMenus": [],
 			"isChangingStyle": false,
 			"isReadonly": false,

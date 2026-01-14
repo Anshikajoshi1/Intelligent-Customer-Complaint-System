@@ -125,14 +125,31 @@ for col_stmt in [
         except:
             pass
 
+# Add complaint optional columns (status, resolved_at)
+for col_stmt in [
+    "ALTER TABLE complaints ADD COLUMN status TEXT DEFAULT 'open'",
+    "ALTER TABLE complaints ADD COLUMN resolved_at TIMESTAMP",
+]:
+    try:
+        conn = get_conn()
+        cur = conn.cursor()
+        cur.execute(col_stmt)
+    except sqlite3.OperationalError:
+        pass
+    finally:
+        try:
+            conn.close()
+        except:
+            pass
+
 # Complaint helpers
-def add_complaint_record(message, priority, agent, username=None):
+def add_complaint_record(message, priority, agent, username=None, status='open'):
     conn = get_conn()
     cur = conn.cursor()
     now = datetime.utcnow()
     cur.execute(
-        "INSERT INTO complaints (message, priority, agent, username, created_at) VALUES (?, ?, ?, ?, ?)",
-        (message, priority, agent, username, now)
+        "INSERT INTO complaints (message, priority, agent, username, status, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+        (message, priority, agent, username, status, now)
     )
     conn.commit()
     conn.close()
@@ -145,6 +162,26 @@ def get_all_complaints():
     rows = cur.fetchall()
     conn.close()
     return [dict(r) for r in rows]
+
+
+def get_complaints_by_user(username):
+    conn = get_conn()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM complaints WHERE username = ? ORDER BY created_at DESC", (username,))
+    rows = cur.fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+def update_complaint_status(complaint_id, status, resolved_at=None):
+    conn = get_conn()
+    cur = conn.cursor()
+    if resolved_at:
+        cur.execute("UPDATE complaints SET status = ?, resolved_at = ? WHERE id = ?", (status, resolved_at, complaint_id))
+    else:
+        cur.execute("UPDATE complaints SET status = ? WHERE id = ?", (status, complaint_id))
+    conn.commit()
+    conn.close()
 
 # Ensure DB exists when module imported
 init_db()

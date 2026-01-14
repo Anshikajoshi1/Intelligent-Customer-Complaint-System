@@ -6,7 +6,7 @@
     <h2>File a Complaint</h2>
 
     {% if session.username %}
-    <p class="auth-sub">Logged in as: <strong>{{ session.username }}</strong> | <a href="/logout">Logout</a>
+    <p class="auth-sub">Logged in as: <strong>{{ session.username }}</strong> | <a href="/logout" class="btn-logout">Logout</a> | <a href="{{ url_for('profile.profile') }}">My Profile</a>
     {% if session.role in ['team','admin'] %} | <a href="{{ url_for('team.team_dashboard') }}">Team dashboard</a>{% endif %}
     {% if session.role == 'admin' %} | <a href="{{ url_for('admin.dashboard') }}">Admin dashboard</a>{% endif %}
     </p>
