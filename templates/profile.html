@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>User Profile</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="auth-container" style="max-width:900px;margin-top:24px">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="logo">IC</div>
+        <div>
+          <h2>Profile — {{ session.username }}</h2>
+          <div class="auth-sub">View your complaints and submit a new one</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <a href="/logout" class="btn-logout">Logout</a>
+      </div>
+
+      {% if submitted %}
+        <div class="success" style="margin-top:12px">
+          Complaint submitted successfully. {% if priority %}Detected priority: <strong>{{ priority }}</strong>{% endif %}
+        </div>
+      {% endif %}
+
+      {% if error %}
+        <div class="error" style="margin-top:12px">{{ error }}</div>
+      {% endif %}
+
+      <div style="margin-top:16px;display:grid;grid-template-columns:1fr;gap:12px">
+        <form method="post">
+          <textarea name="complaint" class="complaint-textarea" placeholder="Describe your issue in detail (order ids, dates, etc.)"></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:8px">
+            <button class="btn-primary" type="submit">Submit Complaint</button>
+          </div>
+        </form>
+
+        <div style="background:var(--card-bg);padding:12px;border-radius:8px">
+          <h3 style="margin:0 0 8px 0">Your Complaints</h3>
+          <div style="overflow:auto;max-height:380px">
+            <table class="table">
+              <thead>
+                <tr><th>ID</th><th>Time</th><th>Priority</th><th>Status</th><th>Agent</th><th>Message</th></tr>
+              </thead>
+              <tbody>
+                {% for c in complaints %}
+                <tr>
+                  <td>{{ c['id'] }}</td>
+                  <td>{{ c['created_at'] }}</td>
+                  <td>{{ c.get('priority') or 'LOW' }}</td>
+                  <td>{{ c.get('status') or 'open' }}</td>
+                  <td>{{ c.get('agent') or 'Unassigned' }}</td>
+                  <td>{{ c.get('message')[:100] }}{% if c.get('message')|length > 100 %}...{% endif %}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

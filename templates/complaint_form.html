@@ -1,13 +1,32 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 
-<h2>Complaint Form</h2>
+<div class="complaint-container">
+  <div class="complaint-card">
+    <h2>File a Complaint</h2>
 
-{% if priority %}
-<p>Priority: {{ priority }}</p>
-{% endif %}
+    {% if session.username %}
+    <p class="auth-sub">Logged in as: <strong>{{ session.username }}</strong> | <a href="/logout" class="btn-logout">Logout</a> | <a href="{{ url_for('profile.profile') }}">My Profile</a>
+    {% if session.role in ['team','admin'] %} | <a href="{{ url_for('team.team_dashboard') }}">Team dashboard</a>{% endif %}
+    {% if session.role == 'admin' %} | <a href="{{ url_for('admin.dashboard') }}">Admin dashboard</a>{% endif %}
+    </p>
+    {% endif %}
 
-<form method="post" onsubmit="return validateComplaintForm()">
-    <textarea id="complaint" name="complaint"></textarea>
-    <button>Submit</button>
-</form>
+    {% if submitted %}
+      {% if session.role in ['team','admin'] and priority %}
+        <div class="success">Complaint submitted successfully. Priority: {{ priority }}</div>
+      {% else %}
+        <div class="success">Complaint submitted successfully. Your complaint has been submitted and will be reviewed shortly.</div>
+      {% endif %}
+    {% endif %}
+
+    <form method="post" onsubmit="return validateComplaintForm()">
+      <textarea id="complaint" name="complaint" class="complaint-textarea" placeholder="Describe your issue in detail (order ids, dates, etc.)"></textarea>
+
+      <div class="complaint-meta">
+        <div class="footer-note">Tip: include order id, dates, and screenshots if applicable</div>
+        <button class="btn-primary" type="submit">Submit Complaint</button>
+      </div>
+    </form>
+  </div>
+</div>

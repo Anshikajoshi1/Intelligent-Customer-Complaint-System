@@ -1,60 +1,199 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Agent Performance Dashboard</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <style>
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 10px; border-bottom: 1px solid #ddd; }
-        .bar {
-            height: 8px;
-            background-color: #4caf50;
-            border-radius: 4px;
-        }
-        .bar-container {
-            width: 100px;
-            background: #eee;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .stats-row{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:20px}
+    .stat-card{background:var(--card-bg);padding:18px;border-radius:10px;min-width:180px;box-shadow:0 6px 18px rgba(2,6,23,0.08)}
+    .charts{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    @media (max-width:800px){.charts{grid-template-columns:1fr}}
+  </style>
 </head>
 <body>
+  <div class="auth-container" style="max-width:1200px;margin-top:24px">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="logo">IC</div>
+        <div>
+          <h2>Admin Dashboard</h2>
+          <div class="auth-sub">System statistics and complaint analytics</div>
+        </div>
+      </div>
 
-<h2>Agent Workload & Performance (Admin Panel)</h2>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div style="font-size:20px;font-weight:700">Total complaints</div>
+          <div style="font-size:28px;margin-top:6px">{{ total }}</div>
+        </div>
 
-<table>
-    <tr>
-        <th>Agent Name</th>
-        <th>Status</th>
-        <th>Emails</th>
-        <th>Messages</th>
-        <th>Calls</th>
-    </tr>
+        <div class="stat-card">
+          <div style="font-size:16px;font-weight:700">Priorities</div>
+          <div style="margin-top:8px">High: {{ by_priority.get('HIGH', 0) }} | Medium: {{ by_priority.get('MEDIUM', 0) }} | Low: {{ by_priority.get('LOW', 0) }}</div>
+        </div>
 
-    {% for agent in agents %}
-    <tr>
-        <td>{{ agent.name }}</td>
-        <td>{{ agent.status }}</td>
-        <td>
-            {{ agent.emails }}
-            <div class="bar-container">
-                <div class="bar" style="width: {{ agent.emails * 15 }}px;"></div>
+        <div class="stat-card">
+          <div style="font-size:16px;font-weight:700">Agents</div>
+          <div style="margin-top:8px">Active agents: {{ by_agent|length }}</div>
+        </div>
+      </div>
+
+      <div class="charts">
+        <div class="card" style="background:var(--card-bg);padding:12px;border-radius:10px">
+          <canvas id="priorityPie"></canvas>
+        </div>
+
+        <div class="card" style="background:var(--card-bg);padding:12px;border-radius:10px">
+          <canvas id="agentBar"></canvas>
+        </div>
+
+        <div class="card" style="background:var(--card-bg);padding:12px;border-radius:10px;grid-column:1 / -1">
+          <canvas id="lineTrend"></canvas>
+        </div>
+      </div>
+
+      <!-- New sections: Agents Overview, Top Submitters, Recent Complaints -->
+      <div style="margin-top:20px;display:grid;grid-template-columns:2fr 1fr;gap:18px">
+        <div style="background:var(--card-bg);padding:12px;border-radius:10px">
+          <h3 style="margin:0 0 10px 0">Agents Overview</h3>
+          <div class="agent-grid">
+            {% for agent, counts in by_agent_priority.items() %}
+            <div class="agent-card">
+              <div class="agent-name">{{ agent }}</div>
+              <div class="agent-stats">
+                <span class="badge high">H {{ counts['HIGH'] }}</span>
+                <span class="badge med">M {{ counts['MEDIUM'] }}</span>
+                <span class="badge low">L {{ counts['LOW'] }}</span>
+                <div class="agent-total">Total: {{ counts['HIGH'] + counts['MEDIUM'] + counts['LOW'] }}</div>
+              </div>
             </div>
-        </td>
-        <td>
-            {{ agent.messages }}
-            <div class="bar-container">
-                <div class="bar" style="width: {{ agent.messages * 15 }}px;"></div>
-            </div>
-        </td>
-        <td>
-            {{ agent.calls }}
-            <div class="bar-container">
-                <div class="bar" style="width: {{ agent.calls * 15 }}px;"></div>
-            </div>
-        </td>
-    </tr>
-    {% endfor %}
-</table>
+            {% endfor %}
+          </div>
+
+          <div style="margin-top:12px">
+            <canvas id="agentPriorityStacked"></canvas>
+          </div>
+        </div>
+
+        <div style="background:var(--card-bg);padding:12px;border-radius:10px">
+          <h3 style="margin:0 0 10px 0">Top Submitters</h3>
+          <ul>
+            {% for user,count in top_submit %}
+            <li>{{ user }} — {{ count }} complaints</li>
+            {% endfor %}
+          </ul>
+
+          <h3 style="margin-top:14px">Top Agents</h3>
+          <ol>
+            {% for agent,count in top_agents %}
+            <li>{{ agent }} — {{ count }}</li>
+            {% endfor %}
+          </ol>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;background:var(--card-bg);padding:12px;border-radius:10px">
+        <h3 style="margin:0 0 8px 0">Recent Complaints</h3>
+        <div style="overflow:auto;max-height:280px">
+          <table class="table">
+            <thead>
+              <tr><th>ID</th><th>Time</th><th>User</th><th>Agent</th><th>Priority</th><th>Message</th></tr>
+            </thead>
+            <tbody>
+              {% for c in recent %}
+              <tr>
+                <td>{{ c['id'] }}</td>
+                <td>{{ c['created_at'] }}</td>
+                <td>{{ c.get('username') or 'anonymous' }}</td>
+                <td>{{ c.get('agent') or 'Unassigned' }}</td>
+                <td>{{ c.get('priority') or 'LOW' }}</td>
+                <td>{{ c.get('message')[:80] }}{% if c.get('message')|length > 80 %}...{% endif %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+const priorityData = {{ by_priority | tojson }};
+const agentData = {{ by_agent | tojson }};
+const last7 = {{ last7 | tojson }};
+const byAgentPriority = {{ by_agent_priority | tojson }};
+
+// Pie chart for priority
+const ctxP = document.getElementById('priorityPie').getContext('2d');
+new Chart(ctxP, {
+  type: 'pie',
+  data: {
+    labels: Object.keys(priorityData),
+    datasets: [{ data: Object.values(priorityData), backgroundColor: ['#e11d48','#f59e0b','#10b981','#94a3b8'] }]
+  }
+});
+
+// Bar chart for agents
+const ctxA = document.getElementById('agentBar').getContext('2d');
+new Chart(ctxA, {
+  type: 'bar',
+  data: {
+    labels: Object.keys(agentData),
+    datasets: [{ label: 'Complaints', data: Object.values(agentData), backgroundColor: '#2563eb' }]
+  },
+  options: { scales: { y: { beginAtZero: true } } }
+});
+
+// Line chart for last 7 days
+const ctxL = document.getElementById('lineTrend').getContext('2d');
+new Chart(ctxL, {
+  type: 'line',
+  data: {
+    labels: Object.keys(last7),
+    datasets: [{ label: 'Complaints', data: Object.values(last7), borderColor: '#6a11cb', backgroundColor: 'rgba(106,17,203,0.08)', tension: 0.3 }]
+  },
+  options: { scales: { y: { beginAtZero: true } } }
+});
+
+// Stacked bar for agent priority breakdown
+const agents = Object.keys(byAgentPriority);
+const highData = agents.map(a => byAgentPriority[a]['HIGH'] || 0);
+const medData = agents.map(a => byAgentPriority[a]['MEDIUM'] || 0);
+const lowData = agents.map(a => byAgentPriority[a]['LOW'] || 0);
+const ctxS = document.getElementById('agentPriorityStacked').getContext('2d');
+new Chart(ctxS, {
+  type: 'bar',
+  data: {
+    labels: agents,
+    datasets: [
+      { label: 'High', data: highData, backgroundColor: '#ef4444' },
+      { label: 'Medium', data: medData, backgroundColor: '#f59e0b' },
+      { label: 'Low', data: lowData, backgroundColor: '#10b981' }
+    ]
+  },
+  options: {
+    scales: { x: { stacked: true }, y: { stacked: true, beginAtZero:true } }
+  }
+});
+</script>
+
+<style>
+.agent-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.agent-card{min-width:160px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.02);box-shadow:0 4px 10px rgba(2,6,23,0.04)}
+.agent-name{font-weight:700;margin-bottom:6px}
+.agent-stats{display:flex;align-items:center;gap:8px}
+.badge{padding:4px 8px;border-radius:8px;color:white;font-weight:700}
+.badge.high{background:#ef4444}
+.badge.med{background:#f59e0b;color:#111}
+.badge.low{background:#10b981}
+.agent-total{margin-left:auto;font-weight:700;color:var(--text-muted)}
+.table{width:100%;border-collapse:collapse}
+.table th, .table td{padding:6px 8px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.04)}
+</style>
 
 </body>
 </html>
